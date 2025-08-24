@@ -1,0 +1,49 @@
+<% current_note = local_assigns[:note] || @note || Note.new %>
+
+<%= form_with model: current_note do |f| %>
+  <% if current_note.errors.any? %>
+    <div class="form-errors">
+      <p>error <%= current_note.errors.count %> menu:</p>
+      <ul>
+        <% current_note.errors.full_messages.each do |msg| %>
+           <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :content, "take short note" %><br>
+    <%= f.text_field :content,
+          maxlength: 140,
+          placeholder: "today theo...",
+          aria: {
+            invalid: current_note.errors[:content].present?,
+            describedby: (current_note.errors[:content].present? ? "content_error" : nil)
+          } %>
+    <% current_note.errors.full_messages_for(:content).each do |m| %>
+      <div id="content_error" class="field-error"><%= m %></div>
+    <% end %>
+  </div>
+
+  <div class="field">
+    <%= f.label :mood, "Mood" %><br>
+    <%= f.select :mood,
+          options_for_select(
+            Note::MOODS.map { |m| [m.humanize, m] },
+            current_note.mood
+          ),
+          include_blank: "Mood (optional)",
+          aria: {
+            invalid: current_note.errors[:mood].present?,
+            describedby: (current_note.errors[:mood].present? ? "mood_error" : nil)
+          } %>
+    <% current_note.errors.full_messages_for(:mood).each do |m| %>
+      <div id="mood_error" class="field-error"><%= m %></div>
+    <% end %>
+  </div>
+
+  <div class="actions">
+    <%= f.submit "save", data: { disable_with: "Saving..." } %>
+  </div>
+<% end %>

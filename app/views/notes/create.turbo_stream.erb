@@ -1,0 +1,6 @@
+<%= turbo_stream.append "notes", partial: "notes/note", locals: { note: @note } %>
+<%= turbo_stream.remove "empty_state" %>
+<%= turbo_stream.replace "note_form" do %>
+  <%= render "form", note: Note.new %>
+<% end %>
+<%= turbo_stream.update "flash", partial: "shared/flash" %>

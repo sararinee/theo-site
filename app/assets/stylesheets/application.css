@@ -1,0 +1,23 @@
+.favorite-card {
+  border: 1px solid rgb(134, 193, 193);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 8px 0;
+}
+
+figure { margin: 1.5rem 0; }
+figcaption { font-size: 1.9rem; color: hsl(276, 74%, 71%); }
+
+.flash__item { padding: 10px 12px; margin: 8px 0; border-radius: 6px; }
+.flash__item--notice { background: #eef7ff; border: 1px solid #cde3ff; }
+.flash__item--alert { background: #ffefef; border: 1px solid #ffd0d0; }
+.form-errors, .field-error { color: #b00020; font: size 0.9em; }
+
+.section { margin: 2rem 0; }
+.section__title { margin: 0 0 .25rem 0; }
+.section__lead {margin: 0 0 1rem 0; color: #666; }
+
+.form-errors { background: #ffefef; border: 1px solid #ffd0d0; padding: 10px; border-radius: 6px; margin: 10px 0; }
+.field { margin-bottom: 12px; }
+.notes { list-style: none; padding-left: 0; }
+.notes li {padding: 8px 0; border-bottom: 1px solid #eee ;}

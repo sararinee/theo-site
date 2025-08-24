@@ -1,0 +1,35 @@
+<h1>theo's update</h1>
+<p><%= link_to "take new note", new_note_path %></p>
+
+<section id="note_form">
+  <%= render "form", note: @note %>
+</section>
+
+<hr>
+<ul id="notes">
+  <%= render @notes %>
+</ul>
+
+<% if @notes.empty? %>
+  <p id="empty_state" class="empty">You haven't hit save yet — let's do it!</p>
+<% end %>
+
+<% if @notes.any? %>
+  <ul class="notes">
+    <% @notes.each do |note| %>
+      <li>
+        <strong><%= note.content %></strong>
+        <% if note.mood.present? %>
+          - <em>(mood: <%= note.mood %>)</em>
+        <% end %>   
+        <small>  <%= time_ago_in_words(note.created_at) %> ago</small>
+
+        <%= link_to "Edit", edit_note_path(note) %>
+        <%= link_to "delete", note_path(note),
+              data: { turbo_method: :delete, turbo_confirm: "delete?" } %>
+      </li>
+    <% end %>    
+  </ul>
+<% else %>
+  <p>no recort make one!</p>
+<% end %>  

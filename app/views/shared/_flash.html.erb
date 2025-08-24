@@ -1,0 +1,5 @@
+<% if flash.any? %>
+  <% flash.each do |type, message| %>
+    <div class="flash__item flash__item--<%= type %>"><%= message %></div>
+  <% end %>
+<% end %>  

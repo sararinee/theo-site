@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Theo's Page</title>
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  <%= stylesheet_link_tag "application", media: "all", "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+</head>
+
+<body>
+  <header>
+    
+    <nav>
+      <%= link_to "Firstpage", root_path %>
+      <%= link_to "about Theo", about_path %>
+      <%= link_to "theo's updates", notes_path %>
+      <%= link_to "theo's record", new_note_path %>
+      <%= link_to "Give theo snack!", treat_path %>
+      <%= link_to "Feeding theo too much!", overfeed_path %>
+    </nav>
+  </header>
+
+  <div id="flash"><%= render "shared/flash" %></div>    
+
+  <main>
+    <%= yield %>
+  </main>
+</body> 
+</html>

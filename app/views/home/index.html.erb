@@ -1,0 +1,41 @@
+<section>
+  <h1>Hello from Theo!</h1>
+  <h2>theo's favorites</h2>
+
+  <% @favorites.each do |fav| %>
+    <%= render partial: "favorite", locals: { title: fav[:title], description: fav[:description] } %>
+  <% end %>
+</section>
+
+<turbo-frame id="theo_mood">
+  <%= render partial: "mood", locals: { mood: @theo[:mood] } %>
+</turbo-frame>
+
+<p>
+  <%= link_to "theo's mood lottery", mood_path, data: { turbo_frame: "theo_mood" } %>
+</p>
+<figure>
+  <%= image_tag "theo.JPG", alt: "Theo the beagle", width: 320 %>
+  <figcaption>theo and his mama! </figcaption>
+</figure>
+
+<figure>
+  <%= image_tag "theo2.jpg", alt: "Theo is playing", width: 320 %>
+  <figcaption>theo being silly! </figcaption>
+</figure>
+
+<figure>
+  <%= image_tag "theo3.jpg", alt: "Theo is hungry!", width: 320 %>
+  <figcaption>theo is hungry! </figcaption>
+</figure>
+
+<figure>
+  <%= image_tag "theoandlucky.jpg", alt: "Theo and his bro Lucky", width: 320 %>
+  <figcaption>theo and lucky! </figcaption>
+</figure>
+
+
+
+
+
+

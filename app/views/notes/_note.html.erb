@@ -1,0 +1,10 @@
+<turbo-frame id="<%= dom_id(note) %>">
+  <li id="<%= dom_id(note) %>">
+    <strong><%= note.content %></strong>
+    <% if note.mood.present? %> — <em>(mood: <%= note.mood %>)</em><% end %>
+    <small> • <%= time_ago_in_words(note.created_at) %> ago</small> |
+    <%= link_to "Edit", edit_note_path(note), data: { turbo_frame: dom_id(note) } %>
+    <%= link_to "Delete", note_path(note),
+          data: { turbo_method: :delete, turbo_confirm: "delete?" } %>
+  </li>
+</turbo-frame>

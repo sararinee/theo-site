@@ -1,0 +1,8 @@
+<section class="section">
+  <h2 class="section__title"><%= text %></h2>
+  <% if defined?(lead) && lead.present? %>
+    <p class="section__lead"><%= lead %></p>
+  <% end %>
+  
+  <%= yield if block_given? %>
+</section>
