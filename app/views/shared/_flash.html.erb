@@ -1,5 +1,7 @@
-<% if flash.any? %>
-  <% flash.each do |type, message| %>
-    <div class="flash__item flash__item--<%= type %>"><%= message %></div>
-  <% end %>
-<% end %>  
+<% flash.each do |type, message| %>
+  <div class="flash__item flash__item--<%= type %>"
+       data-controller="flash"
+       data-flash-timeout-value="2500">
+    <%= message %>
+  </div>
+<% end %>

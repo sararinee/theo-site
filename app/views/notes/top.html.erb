@@ -1,0 +1,83 @@
+<h1>Top liked notes</h1>
+<p><%= link_to "back to all", notes_path %></p>
+
+<div class="filters">
+  <%= form_with url: top_notes_path, method: :get,
+        data: { turbo_frame: "notes_list", controller: "auto-submit", auto_submit_delay_value: 400 } do |f| %>
+
+    <%= f.label :q, "Search" %>
+    <%= f.text_field :q, value: params[:q],
+          placeholder: "keyword...", data: { action: "input->auto-submit#input" } %>
+
+    <%= f.label :mood, "Mood" %>
+    <%= f.select :mood,
+          options_for_select([["(all)",""]] + Note::MOODS.map { |m| [m.humanize, m] }, params[:mood]),
+          {}, data: { action: "change->auto-submit#change" } %>
+
+    <%= f.label :period, "Period" %>
+    <%= f.select :period,
+          options_for_select([["All","all"],["Today","today"],["Last 7 days","7d"],["Last 30 days","30d"]],
+                             params[:period].presence || "all"),
+          {}, data: { action: "change->auto-submit#change" } %>
+
+    <%= f.label :per_page, "Per page" %>
+    <%= f.select :per_page,
+          options_for_select([5,10,20,50], (params[:per_page] || 10).to_i),
+          {}, data: { action: "change->auto-submit#change" } %>
+
+    <%= f.submit "Apply" %>
+  <% end %>
+</div>
+
+<hr>
+
+<turbo-frame id="notes_list"
+             data-controller="scroll-into-view"
+             data-action="turbo:frame-load->scroll-into-view#onLoad">
+  <%= render "notes/list", path_helper: :top_notes, frame: "notes_list", context: :top %>
+
+
+  <% if @notes.empty? %>
+    <p id="empty_state" class="empty">No top notes in this period.</p>
+  <% end %>
+
+  <% keep = params.permit(:q, :mood, :period, :per_page).to_h %>
+
+  <% if @pages.to_i > 1 %>
+    <nav class="pagination">
+      <% prev_disabled = (@page <= 1); next_disabled = (@page >= @pages) %>
+
+      <%= link_to "« Prev",
+            top_notes_path(keep.merge(page: @page - 1)),
+            data: { turbo_frame: "notes_list" },
+            class: ("disabled" if prev_disabled) %>
+
+      <% window = 2
+         start_page = [@page - window, 1].max
+         end_page   = [@page + window, @pages].min %>
+
+      <% if start_page > 1 %>
+        <%= link_to 1, top_notes_path(keep.merge(page: 1)),
+              data: { turbo_frame: "notes_list" }, class: "page-link" %>
+        <% if start_page > 2 %><span class="ellipsis">…</span><% end %>
+      <% end %>
+
+      <% (start_page..end_page).each do |p| %>
+        <% cls = "page-link"; cls << " is-active" if p == @page %>
+        <%= link_to p, top_notes_path(keep.merge(page: p)),
+              data: { turbo_frame: "notes_list" }, class: cls %>
+      <% end %>
+
+      <% if end_page < @pages %>
+        <% if end_page < @pages - 1 %><span class="ellipsis">…</span><% end %>
+        <%= link_to @pages, top_notes_path(keep.merge(page: @pages)),
+              data: { turbo_frame: "notes_list" }, class: "page-link" %>
+      <% end %>
+
+      <%= link_to "Next »",
+            top_notes_path(keep.merge(page: @page + 1)),
+            data: { turbo_frame: "notes_list" },
+            class: ("disabled" if next_disabled) %>
+    </nav>
+  <% end %>
+</turbo-frame>

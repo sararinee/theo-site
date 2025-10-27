@@ -1,12 +1,20 @@
 <% current_note = local_assigns[:note] || @note || Note.new %>
 
-<%= form_with model: current_note do |f| %>
+<%= form_with model: current_note,
+              html: { multipart: true },
+              data: { controller: "note-form" } do |f| %>
+
+  <%= hidden_field_tag :q,        params[:q]        if params[:q].present? %>
+  <%= hidden_field_tag :mood,     params[:mood]     if params[:mood].present? %>
+  <%= hidden_field_tag :sort,     params[:sort]     if params[:sort].present? %>
+  <%= hidden_field_tag :per_page, params[:per_page] if params[:per_page].present? %>
+
   <% if current_note.errors.any? %>
     <div class="form-errors">
       <p>error <%= current_note.errors.count %> menu:</p>
       <ul>
         <% current_note.errors.full_messages.each do |msg| %>
-           <li><%= msg %></li>
+          <li><%= msg %></li>
         <% end %>
       </ul>
     </div>
@@ -17,10 +25,16 @@
     <%= f.text_field :content,
           maxlength: 140,
           placeholder: "today theo...",
+          data: { "note-form-target": "content",
+                  action: "input->note-form#update blur->note-form#update" },
           aria: {
             invalid: current_note.errors[:content].present?,
             describedby: (current_note.errors[:content].present? ? "content_error" : nil)
-          } %>
+          },
+          autocomplete: "off" %>
+
+    <div class="char-counter" data-note-form-target="counter" aria-live="polite">140 / 140</div>
+
     <% current_note.errors.full_messages_for(:content).each do |m| %>
       <div id="content_error" class="field-error"><%= m %></div>
     <% end %>
@@ -29,21 +43,29 @@
   <div class="field">
     <%= f.label :mood, "Mood" %><br>
     <%= f.select :mood,
-          options_for_select(
-            Note::MOODS.map { |m| [m.humanize, m] },
-            current_note.mood
-          ),
-          include_blank: "Mood (optional)",
-          aria: {
-            invalid: current_note.errors[:mood].present?,
-            describedby: (current_note.errors[:mood].present? ? "mood_error" : nil)
-          } %>
+          options_for_select(Note::MOODS.map { |m| [m.humanize, m] }, current_note.mood),
+          { include_blank: "Mood (optional)" },
+          { data: { "note-form-target": "mood", action: "change->note-form#update" },
+            aria: {
+              invalid: current_note.errors[:mood].present?,
+              describedby: (current_note.errors[:mood].present? ? "mood_error" : nil)
+            } } %>
+
+    <div class="badge" data-note-form-target="preview"></div>
+
     <% current_note.errors.full_messages_for(:mood).each do |m| %>
       <div id="mood_error" class="field-error"><%= m %></div>
     <% end %>
   </div>
 
+  <div class="field">
+    <%= f.label :photo, "Theo's photo (optional)" %><br>
+    <%= f.file_field :photo, accept: "image/*" %>
+  </div>
+
   <div class="actions">
-    <%= f.submit "save", data: { disable_with: "Saving..." } %>
+    <%= f.submit "save",
+          disabled: true,
+          data: { "note-form-target": "submit", disable_with: "Saving..." } %>
   </div>
 <% end %>

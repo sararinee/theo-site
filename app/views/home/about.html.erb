@@ -1,5 +1,23 @@
 <%= render "section_title", text: "about theo", lead: "the naugthiest thing in the house" do %>
   <p>theo he has his own personal sualking is one of the most happened!</p>
   <p><%= link_to "back to firstpage", root_path %></p>
+
+<div class="video-grid">
+  <figure class="video">
+    <%= video_tag "theo-snack.mp4",
+      autoplay: true, muted: true, loop: true, playsinline: true,
+      preload: "metadata", controls: true, 
+      poster: image_path("theo-poster1.jpg") %>
+    <figcaption>Theo got snack!</figcaption>
+  </figure>
+
+  <figure class="video">
+    <%= video_tag "theo-hihi.mp4",
+      autoplay: true, muted: true, loop: true, playsinline: true,
+      preload: "metadata", controls: true,
+      poster: image_path("theo-poster2.jpg") %>
+    <figcaption>Theo hi hi</figcaption>
+  </figure>
+</div>    
 <% end %>  
 

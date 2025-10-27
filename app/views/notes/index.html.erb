@@ -1,35 +1,127 @@
 <h1>theo's update</h1>
 <p><%= link_to "take new note", new_note_path %></p>
 
+<div class="filters">
+  <%= form_with url: notes_path, method: :get,
+        data: { turbo_frame: "notes_list", controller: "auto-submit", auto_submit_delay_value: 400 } do |f| %>
+
+    <%= f.label :q, "Search note" %>
+    <%= f.text_field :q, value: params[:q], placeholder: "keyword...",
+          data: { action: "input->auto-submit#input" } %>
+
+    <%= f.label :mood, "Mood" %>
+    <%= f.select :mood,
+          options_for_select([["(all)", ""]] + Note::MOODS.map { |m| [m.humanize, m] }, params[:mood]),
+          {}, data: { action: "change->auto-submit#change" } %>
+
+    <%= f.label :sort, "Sort" %>
+    <%= f.select :sort,
+          options_for_select([["Newest",""],["Most liked","likes"]], params[:sort]),
+          {}, data: { action: "change->auto-submit#change" } %>
+
+    <%= f.label :per_page, "Per page" %>
+    <%= f.select :per_page,
+          options_for_select([5,10,20,50], (params[:per_page] || 10).to_i),
+          {}, data: { action: "change->auto-submit#change" } %>
+
+    <%= f.submit "Apply" %>
+    <%= link_to "Clear", notes_path %>
+  <% end %>
+
+  <div data-data-controller="copy-link" style="display:inline-flex; align-items:center; gap:.5rem;">
+    <button type="button" data-copy-link-target="btn" data-action="click->copy-link#copy">
+      Copy link 
+    </button>
+    <span data-copy-link-target="msg" class="hint"></span>
+  </div>
+</div>
+
 <section id="note_form">
   <%= render "form", note: @note %>
 </section>
 
 <hr>
-<ul id="notes">
-  <%= render @notes %>
-</ul>
 
-<% if @notes.empty? %>
-  <p id="empty_state" class="empty">You haven't hit save yet — let's do it!</p>
-<% end %>
+<% active = [] %>
+<% active << "q: “#{params[:q]}”" if params[:q].present? %>
+<% active << "mood: #{params[:mood]}" if params[:mood].present? %>
+<% active << "sort: likes" if params[:sort] == "likes" %>
 
-<% if @notes.any? %>
-  <ul class="notes">
-    <% @notes.each do |note| %>
-      <li>
-        <strong><%= note.content %></strong>
-        <% if note.mood.present? %>
-          - <em>(mood: <%= note.mood %>)</em>
-        <% end %>   
-        <small>  <%= time_ago_in_words(note.created_at) %> ago</small>
+<div class="results-summary">
+  <strong><%= @notes.size %></strong> result(s)
+  <% if active.any? %>
+    — filters:
+    <% active.each do |chip| %>
+      <span class="chip"><%= chip %></span>
+    <% end %>
+  <% end %>
+</div>
 
-        <%= link_to "Edit", edit_note_path(note) %>
-        <%= link_to "delete", note_path(note),
-              data: { turbo_method: :delete, turbo_confirm: "delete?" } %>
-      </li>
-    <% end %>    
+<% keep = params.permit(:q, :mood, :sort, :period, :per_page).to_h %>
+
+<div class="results-meta">
+  <span><%= @total %> result(s)</span>
+
+  <% if keep.any?(&:present?) %>
+    <span> • active:</span>
+    <% if params[:q].present? %>
+      <%= link_to "q: #{params[:q]} ×", url_for(keep.merge(q: nil, page: nil)), class: "chip" %>
+    <% end %>
+    <% if params[:mood].present? %>
+      <%= link_to "mood: #{params[:mood]} ×", url_for(keep.merge(mood: nil, page: nil)), class: "chip" %>
+    <% end %>
+    <% if params[:sort].present? %>
+      <%= link_to "sort: #{params[:sort]} ×", url_for(keep.merge(sort: nil, page: nil)), class: "chip" %>
+    <% end %>
+    <% if params[:period].present? %>
+      <%= link_to "period: #{params[:period]} ×", url_for(keep.merge(period: nil, page: nil)), class: "chip" %>
+    <% end %>
+  <% end %>
+</div>
+
+<turbo-frame id="notes_list">
+  <ul id="notes">
+    <%= render @notes %>
   </ul>
-<% else %>
-  <p>no recort make one!</p>
-<% end %>  
+
+  <% if @notes.empty? %>
+    <p id="empty_state" class="empty">No results. Try another keyword or mood — let's do it!</p>
+  <% end %>
+
+  <% keep = params.permit(:q, :mood, :sort, :period, :per_page).to_h %>
+
+  <% if @pages.to_i > 1 %>
+    <nav class="pagination">
+      <% prev_disabled = (@page <= 1); next_disabled = (@page >= @pages) %>
+
+      <%= link_to "« Prev",
+            notes_path(keep.merge(page: @page - 1)),
+            data: { turbo_frame: "notes_list" },
+            class: ("disabled" if prev_disabled) %>
+
+      <% window = 2
+         start_page = [@page - window, 1].max
+         end_page   = [@page + window, @pages].min %>
+
+      <% if start_page > 1 %>
+        <%= link_to 1, notes_path(keep.merge(page: 1)), data: { turbo_frame: "notes_list" }, class: "page-link" %>
+        <% if start_page > 2 %><span class="ellipsis">…</span><% end %>
+      <% end %>
+
+      <% (start_page..end_page).each do |p| %>
+        <% cls = "page-link"; cls << " is-active" if p == @page %>
+        <%= link_to p, notes_path(keep.merge(page: p)), data: { turbo_frame: "notes_list" }, class: cls %>
+      <% end %>
+
+      <% if end_page < @pages %>
+        <% if end_page < @pages - 1 %><span class="ellipsis">…</span><% end %>
+        <%= link_to @pages, notes_path(keep.merge(page: @pages)), data: { turbo_frame: "notes_list" }, class: "page-link" %>
+      <% end %>
+
+      <%= link_to "Next »",
+            notes_path(keep.merge(page: @page + 1)),
+            data: { turbo_frame: "notes_list" },
+            class: ("disabled" if next_disabled) %>
+    </nav>
+  <% end %>
+</turbo-frame>

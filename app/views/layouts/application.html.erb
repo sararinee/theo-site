@@ -8,7 +8,7 @@
   <%= javascript_importmap_tags %>
 </head>
 
-<body>
+<body class="space">
   <header>
     
     <nav>
@@ -18,8 +18,13 @@
       <%= link_to "theo's record", new_note_path %>
       <%= link_to "Give theo snack!", treat_path %>
       <%= link_to "Feeding theo too much!", overfeed_path %>
+      <%= link_to "Top liked", top_notes_path %>
     </nav>
   </header>
+  
+  <div class="space-stars layer1"></div>
+  <div class="space-stars layer2"></div>
+  <div class="space-stars layer3"></div>
 
   <div id="flash"><%= render "shared/flash" %></div>    
 

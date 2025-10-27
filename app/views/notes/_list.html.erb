@@ -1,0 +1,50 @@
+<ul id="notes">
+  <%= render partial: "notes/note",
+             collection: @notes,
+             as: :note,
+             locals: { comtext: :top, frame: "notes_list" } %>
+</ul>
+
+<% if @notes.empty? %>
+  <p id="empty_state" class="empty">No top notes in this period</p>
+<% end %>
+
+<% keep = params.permit(:q, :mood, :sort, :period, :per_page).to_h %>
+<% if @pages.to_i > 1 %>
+  <nav class="pagination">
+    <% prev_disabled = (@page.to_i <= 1) %>
+    <% next_disabled = (@page.to_i >= @pages.to_i) %>
+
+    <%= link_to "« Prev",
+          top_notes_path(keep.merge(page: @page - 1)),
+          data: { turbo_frame: "notes_list" },
+          class: ("disabled" if prev_disabled) %>
+
+    <% window = 2
+       start_page = [@page - window, 1].max
+       end_page   = [@page + window, @pages].min %>
+
+    <% if start_page > 1 %>
+      <%= link_to 1, top_notes_path(keep.merge(page: 1)),
+            data: { turbo_frame: "notes_list" }, class: "page-link" %>
+      <% if start_page > 2 %><span class="ellipsis">…</span><% end %>
+    <% end %>
+
+    <% (start_page..end_page).each do |p| %>
+      <% cls = "page-link"; cls << " is-active" if p == @page %>
+      <%= link_to p, top_notes_path(keep.merge(page: p)),
+            data: { turbo_frame: "notes_list" }, class: cls %>
+    <% end %>
+
+    <% if end_page < @pages %>
+      <% if end_page < @pages - 1 %><span class="ellipsis">…</span><% end %>
+      <%= link_to @pages, top_notes_path(keep.merge(page: @pages)),
+            data: { turbo_frame: "notes_list" }, class: "page-link" %>
+    <% end %>
+
+    <%= link_to "Next »",
+          top_notes_path(keep.merge(page: @page + 1)),
+          data: { turbo_frame: "notes_list" },
+          class: ("disabled" if next_disabled) %>
+  </nav>
+<% end %>

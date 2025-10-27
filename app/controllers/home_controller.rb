@@ -1,7 +1,7 @@
 class HomeController < ApplicationController
   def index
     @theo = {
-      name: "theo",
+      name: "Theo",
       mood: [ "sleepy", "hungry", "ready to go for walk!" ].sample
     }
     @favorites = [
@@ -10,6 +10,7 @@ class HomeController < ApplicationController
       { title: "walks time always be reminded", description: "5 pm on time theo love his routine" }
     ]
   end
+
   def about; end
 
   def treat
@@ -18,19 +19,17 @@ class HomeController < ApplicationController
   end
 
   def mood
-    @theo = {
-      name: "Theo",
-      mood: [ "want snack", "sleepy", "ready to go for walk!", "sulking" ].sample
-    }
+    @theo = { mood: params[:mood].presence || "happy" }
+
     if turbo_frame_request?
-      render partial: "mood", locals: { mood: @theo[:mood] }, layout: false
+      render partial: "mood", locals: { mood: @theo[:mood] }
     else
-      render partial: "mood", locals: { mood: @theo[:mood] }, layout: true
+      render :mood
     end
   end
 
   def overfeed
-    flash[:alert] = " don't feed him too much! "
+    flash[:alert] = "don't feed him too much!"
     redirect_to root_path
   end
 end

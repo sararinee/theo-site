@@ -5,5 +5,12 @@ Rails.application.routes.draw do
   get "/mood", to: "home#mood", as: :mood
   get "/overfeed", to: "home#overfeed", as: :overfeed
 
-  resources :notes, except: [ :show ]
+  resources :notes, except: [ :show ] do
+    member do
+      post :like
+    end
+    collection do
+      get :top
+    end
+  end
 end

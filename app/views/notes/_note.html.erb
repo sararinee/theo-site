@@ -1,10 +1,24 @@
+<% target_frame = local_assigns[:frame] || dom_id(note) %>
+<% keep = params.permit(:q, :mood, :sort, :period, :per_page, :page).to_h %>
+<% keep[:from] = local_assigns[:context].to_s if local_assigns[:context].present? %>
+
 <turbo-frame id="<%= dom_id(note) %>">
   <li id="<%= dom_id(note) %>">
     <strong><%= note.content %></strong>
     <% if note.mood.present? %> — <em>(mood: <%= note.mood %>)</em><% end %>
-    <small> • <%= time_ago_in_words(note.created_at) %> ago</small> |
+    <small> • <%= time_ago_in_words(note.created_at) %> ago</small>
+    |
+
+    <%= button_to "❤ #{note.likes}",
+          like_note_path(note, keep),
+          method: :post,
+          form:  { data: { turbo_frame: target_frame } },
+          data:  { turbo_submits_with: "❤ #{note.likes + 1}" } %>
+    |
     <%= link_to "Edit", edit_note_path(note), data: { turbo_frame: dom_id(note) } %>
-    <%= link_to "Delete", note_path(note),
-          data: { turbo_method: :delete, turbo_confirm: "delete?" } %>
+    <%= button_to "Delete",
+          note_path(note),
+          method: :delete,
+          form:  { data: { turbo_confirm: "delete?" } } %>
   </li>
 </turbo-frame>

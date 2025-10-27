@@ -1,6 +1,14 @@
-<%= turbo_stream.append "notes", partial: "notes/note", locals: { note: @note } %>
-<%= turbo_stream.remove "empty_state" %>
+<% should_show =
+     (params[:mood].blank? || params[:mood] == @note.mood) &&
+     (params[:q].blank?    || @note.content.to_s.downcase.include?(params[:q].to_s.downcase)) %>
+
+<% if should_show %>
+  <%= turbo_stream.prepend "notes", partial: "notes/note", locals: { note: @note } %>
+  <%= turbo_stream.remove "empty_state" %>
+<% end %>
+
 <%= turbo_stream.replace "note_form" do %>
   <%= render "form", note: Note.new %>
 <% end %>
+
 <%= turbo_stream.update "flash", partial: "shared/flash" %>
